@@ -614,6 +614,8 @@ details.parts-more[open]>summary{margin-bottom:6px}
 .knowrow button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
 @media (max-width:480px){.knowrow>span{flex-basis:100%}}
 [data-hxh="new"] .hxh-only,[data-hxh="new"] .lorebtn{display:none!important}
+/* 13 Dec, the user's request: no Lore button on the Test tab (intro and questions); it stays on the other pages */
+[data-screen="intro"] .lorebtn,[data-screen="quiz"] .lorebtn{display:none!important}
 .new-only{display:none}
 [data-hxh="new"] .new-only{display:inline}
 .qhead{gap:12px}
@@ -1736,6 +1738,17 @@ function spotPlace(pos){
   return 'this spot';
 }
 // Training advice: Bisky's bell curve (manga) plus what Togashi's memos say for your placement.
+// 13 Dec, rewording step 2: one line per type on what training for that type looks like, read backwards from the
+// canon drills (Research tab, "Training, read backwards"). Plain line for everyone; the story part only with Lore on.
+const TRAIN_LINE = {
+  En:{plain:'pick one exercise, put all your aura into it, and repeat it until it never fails.', lore:'Bisky has Gon break rocks this way, every day until there’s no failure.', src:'Manga · Our reading'},
+  Tr:{plain:'change your aura’s shape on demand while doing something else, starting from something you know well.', lore:'Bisky has Killua shape the numbers 0 to 9 on a fingertip while running.', src:'Manga · Our reading'},
+  Co:{plain:'study one thing until you can picture every detail, get familiar with it, then conjure it perfectly.', lore:'Kurapika handled real chains until he could picture them perfectly.', src:'Manga · Our reading'},
+  Sp:{plain:'there’s no set drill. Your Nen grows out of how you live and what you care about most, so you find your own way.', lore:'Neon never trained and still developed her ability.', src:'Fan · Our reading'},
+  Ma:{plain:'pick something to control, set the rules it follows, and practise until it does exactly what you intend.', lore:'Shalnark’s antennas show the idea: plant it first, then it follows the rules he set.', src:'Manga · Our reading'},
+  Em:{plain:'steady your aura, let it go, and make it hold together until it has done what you sent it to do, or until you can’t hold it any longer.', lore:'Bisky’s drill: send an aura ball to a target, hold it there, then throw it.', src:'Manga · Our reading'}
+};
+function trainLineHTML(t){ const L = TRAIN_LINE[t]; return L ? `<p><b>For ${TYPEINFO[t].person}s:</b> ${L.plain}<span class="lore"> ${L.lore}</span> <span class="src">${L.src}</span></p>` : ''; }
 function trainingHTML(res){
   const p = res.primary, P = TYPEINFO[p], N = TYPEINFO[res.nb], i = TYPES.indexOf(p);
   const steps = [0, 1, 2, 3].map(d => TYPES.filter((t, j) => Math.min(Math.abs(i - j), 6 - Math.abs(i - j)) === d && !(p !== 'Sp' && t === 'Sp'))).filter(a => a.length);
@@ -1746,7 +1759,7 @@ function trainingHTML(res){
   if (res.placement === 'halfway' && res.nb === 'Sp' && p !== 'Sp') lines.push(`<p>You sit halfway toward Specialization, but it stays closed unless you become a Specialist, which as an acquired type is extremely rare. So the training above is for the types you can use.<span class="lore"> Kurapika sits on the same spot.</span> <span class="src">Memo</span></p>`);
   else if (res.placement === 'halfway') lines.push(`<p>Halfway users often only reach Ultimate by training both of their types, ${P.name} and ${N.name}, continuously for a while. Some instead reach their own type’s attribute circle by honing only that type for a very long time. <span class="src">Memo</span></p>`);
   else if (p !== 'Sp') lines.push(`<p>Honing only your own type over a long time develops more aptitude for it.${res.placement === 'leaning' ? ` Your spot can also shift toward or away from ${N.name} with your training method and intensity, your surroundings, and changes in your mind and body.` : ''} <span class="src">Memo</span></p>`);
-  return `<div class="trwrap"><div class="trlist">${rows}</div><div style="min-width:0;display:flex;flex-direction:column;gap:10px"><p>Train every type you can use, not only your own: one type per day, with the time shaped like a bell curve, most on your own type and less the farther a type sits from it.<span class="lore"> This is how Bisky trains Gon and Killua.</span> <span class="src">Manga</span></p>${lines.join('')}<p class="note xp">Canon gives no exact split of the time (...).</p></div></div>`;
+  return `<div class="trwrap"><div class="trlist">${rows}</div><div style="min-width:0;display:flex;flex-direction:column;gap:10px"><p>Train every type you can use, not only your own: one type per day, with the time shaped like a bell curve, most on your own type and less the farther a type sits from it.<span class="lore"> This is how Bisky trains Gon and Killua.</span> <span class="src">Manga</span></p>${trainLineHTML(p)}${lines.join('')}<p class="note xp">Canon gives no exact split of the time (...).</p></div></div>`;
 }
 
 // A Specialist's efficiency in the other types is never given in canon. As an indication we count the hexagon's
@@ -3532,11 +3545,11 @@ function abilityFigure(b, an, small){
 // Three lines per type, the same shape for all six, checked for tone with a sentiment tool (v111/everyday).
 var EVERYDAY = {
   En:['You go straight at what matters, and people always know where they stand with you.', 'You push harder on the same plan, even when a side road would be quicker.', 'One goal at a time, and someone who tells you straight when to change course.'],
-  Tr:['You make a room more interesting, and you find the angle nobody else saw.', 'You hide what you really think behind a joke or a story.', 'People who go along with your surprises, and room to change your mind.'],
+  Tr:['You make something familiar feel new, and you make a room more interesting.', 'You hide what you really think behind a joke or a story.', 'People who go along with your surprises, and room to change your mind.'],
   Co:['You notice the details others miss, and you prepare so well that things just work.', 'You go over everything again and again, and find it hard to switch off.', 'Time to prepare, and knowing exactly what is expected of you.'],
-  Sp:['You see the world your own way, and people like being around that, often without knowing why.', 'You keep your real thoughts to yourself and quietly pull back.', 'Space to be different, and a few people who really understand you.'],
-  Ma:['You think a few steps ahead, and you are good at turning a situation into a plan.', 'You want a say in how things go, and you dig in when others push.', 'Knowing the reasons behind a decision, and a part in how it gets done.'],
-  Em:['You get things moving, and your energy carries the people around you.', 'You act or speak first, and only think it through afterwards.', 'Room to move, and results you can see quickly.']
+  Sp:['You see the world your own way, and you give everything to the few things you truly care about.', 'You keep your real thoughts to yourself and quietly pull back.', 'Space to find your own way of doing things, and a few people who really understand you.'],
+  Ma:['You think a few steps ahead, and you are good at turning a situation into a plan.', 'You want a say in how things go, and you won’t be rushed, however hard others push.', 'Knowing the reasons behind a decision, and a part in how it gets done.'],
+  Em:['You stay calm and easy-going, and you let go of what’s already done.', 'When something really matters to you, you can get carried away for a moment, and then it passes.', 'Room to move, and results you can see quickly.']
 };
 var REVEAL = false, PARTS_OPEN = false;
 $('#bCard').addEventListener('toggle', e => { if (e.target && e.target.id === 'partsMore') PARTS_OPEN = e.target.open; }, true);
@@ -3805,10 +3818,10 @@ var SIGN_PATHS = {
 var SIGN = {
   En:{water:'The water rises', draw:'a ring full to the brim and over', means:'More of what you already are.'},
   Tr:{water:'Same water, another taste', draw:'a wave runs through the ring', means:'The form stays and the nature changes.'},
-  Co:{water:'Crystals form', draw:'a crystal takes shape inside the ring', means:'Something made out of nothing.'},
-  Sp:{water:'Something else happens', draw:'the ring opens, and a star stands in the gap', means:'Outside every other type.'},
+  Co:{water:'Crystals form', draw:'a crystal takes shape inside the ring', means:'Something detailed, made out of nothing.'},
+  Sp:{water:'Something else happens', draw:'the ring opens, and a star stands in the gap', means:'Outside every other type, and only yours.'},
   Ma:{water:'The leaf turns', draw:'a leaf turns inside the ring', means:'Moved where your will sends it.'},
-  Em:{water:'The colour spreads', draw:'light leaves the ring in every direction', means:'Sent out, away from the body.'}
+  Em:{water:'The colour spreads', draw:'light leaves the ring in every direction', means:'Sent out from you, in whatever shape you give it.'}
 };
 function signSVG(t, sw){ return `<svg class="sgv" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="${sw || 2.4}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${SIGN_PATHS[t]}</svg>`; }
 // The same sign inside another drawing, centred on (x, y), size in drawing units.
@@ -3851,7 +3864,7 @@ var PILLARS = {L:{name:'Acts on the world', side:'the left pillar', long:'the ty
 var OPP_LINE = {
   En:'you are more of the same, it is the exception to every rule.', Sp:'you are the exception, it is plain, pure strength.',
   Tr:'you change what the aura itself is, it moves things from outside.', Ma:'you move things from outside, it changes what the aura itself is.',
-  Co:'you give aura a solid form, it sends aura out with no form at all.', Em:'you send aura out with no form, it holds aura still in a solid shape.'
+  Co:'you turn aura into a detailed, solid thing; it sends aura away from you, in whatever shape it chooses.', Em:'you send aura away from you, in whatever shape you choose; it turns aura into a detailed, solid thing.'
 };
 function pillarTilesHTML(){
   const tile = t => `<div class="tile" style="--c:${COLOR(t)}">${hexBadge(t)}<div style="min-width:0"><p class="tname">${TYPEINFO[t].name}</p><p class="tdoes">${typeDoes(t)}</p></div></div>`;
@@ -3951,10 +3964,10 @@ function reflG(t){ return ''; }
 var SHADOW = {
   En:{line:'You can be blunt enough to hurt people, and you tend to see things as simply right or wrong. Once you’ve set your heart on a goal, you’ll pay almost any price for it.', lore:'Gon facing Pitou.'},
   Tr:{line:'You lose interest fast, in plans and sometimes in people. You bend the truth even when you don’t need to, and you can treat people as a game.', lore:'Hisoka, sparing people until they’re worth fighting.'},
-  Co:{line:'You can keep to a rule or a plan long after it’s stopped working. Nothing ever feels quite finished, and you can be hard on anyone who cuts corners, yourself most of all.', lore:'Kurapika, paying for Emperor Time with his own lifespan.'},
-  Sp:{line:'You expect people to follow your lead without explaining it, and advice rarely gets through to you. Your own path can take you so far out that you end up on it alone.', lore:'Chrollo, at the centre of a group that would follow him anywhere.'},
+  Co:{line:'You can keep to a rule or a plan long after it’s stopped working. Nothing ever feels quite finished, and you can be hard on anyone who cuts corners, yourself most of all.', lore:'Kurapika, staking his life on one rule for his chains.'},
+  Sp:{line:'Advice rarely gets through to you; you trust only what you’ve worked out yourself. What you care about can come before everything, even you, and your own road can leave you on it alone.', lore:'Kurapika, paying for Emperor Time with his own lifespan.'},
   Ma:{line:'You can start seeing people as pieces to move into place. You argue well enough to talk someone round even when you’re the one who’s wrong.', lore:'Illumi, with a needle in his brother’s head.'},
-  Em:{line:'Your temper can hurt people you care about, even if it’s gone a minute later. You lose patience with waiting and with details, and others end up cleaning up after you.', lore:'Leorio, punching Ging in front of the whole election.'}
+  Em:{line:'You let go so easily that unfinished things slip away, and others pick them up. When you do flare up, it’s over for you in a minute, but not always for others.', lore:'Leorio, punching Ging in front of the whole election.'}
 };
 function shadowLineHTML(t){ return `<p class="signline shadowline"><span class="sgi">${shadowSVG(t)}</span><span><b>Downsides<span class="sr">:</span></b> ${up1(SHADOW[t].line)}<span class="lore"> ${SHADOW[t].lore}</span> <span class="src">Our reading</span></span></p>`; }
 
@@ -4426,6 +4439,7 @@ function renderNav(){
     if (k === 'result') { bt.disabled = !done; bt.title = done ? '' : 'Finish the test first'; }
   });
   const c = $('#navSavedN'); if (c) { c.textContent = n ? String(n) : ''; c.hidden = !n; }
+  document.documentElement.setAttribute('data-screen', state.screen);
   const lb = $('#loreBtn'); if (lb) lb.setAttribute('aria-pressed', state.lore ? 'true' : 'false');
   document.documentElement.setAttribute('data-lore', state.lore && !isNew() ? 'on' : 'off');
   document.documentElement.setAttribute('data-xp', state.lore || isNew() ? 'on' : 'off');
